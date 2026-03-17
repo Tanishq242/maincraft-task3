@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>com.maincrafts.contactmanagement.Contact Us – Maincrafts</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+          font-family: 'Segoe UI', sans-serif;
+          background: #f0f4ff;
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+
+        header {
+          width: 100%;
+          background: #1a237e;
+          color: white;
+          padding: 16px 32px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        header h1 { font-size: 1.4rem; letter-spacing: 1px; }
+
+        nav a {
+          color: #90caf9;
+          text-decoration: none;
+          margin-left: 24px;
+          font-weight: 500;
+          transition: color 0.2s;
+        }
+
+        nav a:hover { color: white; }
+        nav a.active { color: white; border-bottom: 2px solid #42a5f5; }
+
+        .card {
+          background: white;
+          border-radius: 12px;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+          padding: 40px 48px;
+          margin-top: 48px;
+          width: 100%;
+          max-width: 520px;
+        }
+
+        .card h2 {
+          color: #1a237e;
+          margin-bottom: 8px;
+          font-size: 1.6rem;
+        }
+
+        .card p.subtitle {
+          color: #666;
+          margin-bottom: 28px;
+          font-size: 0.95rem;
+        }
+
+        .form-group {
+          margin-bottom: 20px;
+        }
+
+        label {
+          display: block;
+          font-weight: 600;
+          color: #333;
+          margin-bottom: 6px;
+          font-size: 0.9rem;
+        }
+
+        input, textarea {
+          width: 100%;
+          padding: 10px 14px;
+          border: 1.5px solid #ddd;
+          border-radius: 8px;
+          font-size: 1rem;
+          transition: border-color 0.2s;
+          font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+          outline: none;
+          border-color: #42a5f5;
+          box-shadow: 0 0 0 3px rgba(66,165,245,0.15);
+        }
+
+        textarea { resize: vertical; min-height: 120px; }
+
+        button[type="submit"] {
+          width: 100%;
+          padding: 12px;
+          background: #1a237e;
+          color: white;
+          border: none;
+          border-radius: 8px;
+          font-size: 1rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background 0.2s;
+          margin-top: 8px;
+        }
+
+        button[type="submit"]:hover { background: #283593; }
+        button[type="submit"]:disabled { background: #9fa8da; cursor: not-allowed; }
+
+        #status-msg {
+          margin-top: 16px;
+          padding: 12px;
+          border-radius: 8px;
+          text-align: center;
+          font-weight: 500;
+          display: none;
+        }
+
+        #status-msg.success { background: #e8f5e9; color: #2e7d32; display: block; }
+        #status-msg.error   { background: #ffebee; color: #c62828; display: block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🔷 Maincrafts Technology</h1>
+    <nav>
+        <a href="index.html" class="active">Submit</a>
+        <a href="contacts.html">Admin Dashboard</a>
+    </nav>
+</header>
+
+<div class="card">
+    <h2>Contact Us</h2>
+    <p class="subtitle">Fill in the form below and we'll get back to you shortly.</p>
+
+    <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="e.g. Ravi Sharma" required/>
+    </div>
+
+    <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="e.g. ravi@example.com" required/>
+    </div>
+
+    <div class="form-group">
+        <label for="message">Message</label>
+        <textarea id="message" placeholder="Write your message here..." required></textarea>
+    </div>
+
+    <button type="submit" id="submitBtn" onclick="submitForm()">Send Message</button>
+    <div id="status-msg"></div>
+</div>
+
+<script>
+    const API_BASE = "http://localhost:8080/api";
+
+    async function submitForm() {
+      const name    = document.getElementById("name").value.trim();
+      const email   = document.getElementById("email").value.trim();
+      const message = document.getElementById("message").value.trim();
+      const btn     = document.getElementById("submitBtn");
+      const status  = document.getElementById("status-msg");
+
+      // Basic client-side validation
+      if (!name || !email || !message) {
+        showStatus("Please fill in all fields.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      status.className = "";
+      status.style.display = "none";
+
+      try {
+        const response = await fetch(`${API_BASE}/contacts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, message })
+        });
+
+        if (response.ok) {
+          showStatus("✅ Message sent successfully! Thank you.", "success");
+          document.getElementById("name").value    = "";
+          document.getElementById("email").value   = "";
+          document.getElementById("message").value = "";
+        } else {
+          showStatus("❌ Server error. Please try again.", "error");
+        }
+      } catch (err) {
+        showStatus("❌ Could not connect to server. Is Spring Boot running?", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Message";
+      }
+    }
+
+    function showStatus(msg, type) {
+      const el = document.getElementById("status-msg");
+      el.textContent = msg;
+      el.className = type;
+    }
+</script>
+
+</body>
+</html>
